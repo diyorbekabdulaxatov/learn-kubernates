@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-const version = "v8"
+const version = "v9"
 
 func main() {
 	hostname, err := os.Hostname()
