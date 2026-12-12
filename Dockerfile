@@ -3,7 +3,7 @@ FROM golang:1.25 AS builder
 WORKDIR /app
 
 COPY go.mod ./
-COPY main.go ./
+COPY *.go ./
 
 RUN CGO_ENABLED=0 GOOS=linux go build -o /server .
 

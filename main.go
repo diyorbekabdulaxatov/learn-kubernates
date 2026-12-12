@@ -40,7 +40,7 @@ func main() {
 func newMux(message, apiKey, hostname string) *http.ServeMux {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+	mux.Handle("/", instrument("/", func(w http.ResponseWriter, r *http.Request) {
 		log.Printf("method=%s path=%s pod=%s", r.Method, r.URL.Path, hostname)
 
 		w.Header().Set("Content-Type", "application/json")
@@ -50,14 +50,14 @@ func newMux(message, apiKey, hostname string) *http.ServeMux {
 			"pod":     os.Getenv("POD_NAME"),
 			"version": version,
 		})
-	})
+	}))
 
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+	mux.Handle("/healthz", instrument("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("ok"))
-	})
+	}))
 
-	mux.HandleFunc("/private", func(w http.ResponseWriter, r *http.Request) {
+	mux.Handle("/private", instrument("/private", func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-API-KEY") != apiKey {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
@@ -69,7 +69,9 @@ func newMux(message, apiKey, hostname string) *http.ServeMux {
 			"pod":     hostname,
 			"version": version,
 		})
-	})
+	}))
+
+	mux.Handle("/metrics", metricsHandler())
 
 	return mux
 }

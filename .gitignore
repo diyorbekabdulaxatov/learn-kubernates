@@ -1,2 +1,3 @@
 tls.key
 deployer-kubeconfig.yaml
+.DS_Store
