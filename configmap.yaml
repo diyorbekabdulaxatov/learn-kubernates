@@ -1,6 +1,0 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: go-k8s-lab-config
-data:
-  APP_MESSAGE: "conf has been changed!"
